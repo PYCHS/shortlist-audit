@@ -1,12 +1,18 @@
 # Ranking Linux graphics commits from a fix title
 
+During my **Intel internship**, I worked on ranking commits that might have introduced a graphics driver regression. When the right commit didn’t make the top five, I wanted to know why. Did the model rank it too low, or was it missing from the search window?
+
+That question and [**UC Berkeley’s public CS 189/289A lectures**](https://people.eecs.berkeley.edu/~jrs/189/) inspired this independent project. It applies logistic regression and decision theory to 1,256 Linux graphics fixes from 2022–23. The experiment uses only public data and no Intel code.
+
+For each fix, the model uses the title to rank earlier commits. A hit means the developer’s `Fixes` reference appears in the top five.
+
+[Two-page report](docs/shortlist-audit.pdf) · [Model and evaluation](docs/method.md) · [Per-fix predictions](results/predictions.csv)
+
+## A ranking error in i915
+
 An [i915 fix](https://github.com/torvalds/linux/commit/751a9d69b19702af35b0fedfb8ff362027c1cf0c) points to a change in [`lib/stackdepot`](https://github.com/torvalds/linux/commit/2dba5eb1c73b6ba2988ced07250edeac0f8cbf5a). A TF-IDF search ranked that change third. The trained model put it 64th. All five commits it suggested had the same `drm/i915` prefix as the fix.
 
 Removing the prefix bonus moved the linked commit up to second place. The same adjustment [recovered 8 hits and lost 16](results/prefix_check.json) across the full test set, so the published model keeps the bonus.
-
-This repository replays 1,256 Linux graphics fixes from 2022–23. For each fix, the ranker gets the title and five slots to suggest earlier commits. A hit means one of those five matches the developer's `Fixes` reference.
-
-[Two-page report](docs/shortlist-audit.pdf) · [Model and evaluation](docs/method.md) · [Per-fix predictions](results/predictions.csv)
 
 ## How far back to search
 
@@ -60,4 +66,6 @@ Use `python -m audit.run --out scratch` to compare a fresh run with the saved re
 
 A fix title can give away details that an engineer wouldn't know when a bug first appeared. The search uses commit timestamps across branches, so some candidates may never have been in the failing build. The results measure retrieval of a recorded link. Testing a debugging assistant in practice would require the original reports and verified build ranges.
 
-The [data](https://doi.org/10.5281/zenodo.10654193) come from Maes Bermejo et al. (2024), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [data card](data/README.md) documents filtering and attribution. This independent project draws on [Berkeley's public CS 189/289A lectures](https://people.eecs.berkeley.edu/~jrs/189/). Codex helped design and run the experiments, write the implementation and tests, and draft the analysis.
+The [data](https://doi.org/10.5281/zenodo.10654193) come from Maes Bermejo et al. (2024), [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). The [data card](data/README.md) documents filtering and attribution.
+
+Codex helped design and run the experiments, write the implementation and tests, and draft the analysis.

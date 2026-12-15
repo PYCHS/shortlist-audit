@@ -69,9 +69,11 @@ The no-time comparison refits the ranker with the last two features removed. The
 
 Removing both time features cost three top-five hits. It slightly improved the fraction of targets ranked first. At this depth, five uniform random picks would hit about 0.26% of all queries.
 
-## References
+## Project background
 
-The [Spring 2025 CS 189/289A lectures](https://people.eecs.berkeley.edu/~jrs/189/) cover training and validation (1), [decision risk](https://people.eecs.berkeley.edu/~jrs/189/lec/06.pdf) (6), [logistic regression](https://people.eecs.berkeley.edu/~jrs/189/lec/10.pdf) and likelihood (10–12), and regularization (13). The grouped ranking objective and the Linux experiments are extensions of those ideas.
+The five-commit review budget comes from the regression triage problem I worked on during my Intel internship. This independent experiment uses public Linux history and timestamp windows in place of internal reports and build ranges.
+
+[UC Berkeley’s public CS 189/289A lectures (Spring 2025)](https://people.eecs.berkeley.edu/~jrs/189/) cover training and validation (1), [decision risk](https://people.eecs.berkeley.edu/~jrs/189/lec/06.pdf) (6), [logistic regression](https://people.eecs.berkeley.edu/~jrs/189/lec/10.pdf) and likelihood (10–12), and regularization (13). The grouped ranking objective and the Linux experiments are extensions of those ideas.
 
 ## Files
 

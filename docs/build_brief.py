@@ -93,7 +93,8 @@ def table(y, titles, rows, xs):
 
 frame(1, "01    /    RETRIEVAL AND RANKING")
 text(X, 82, "When to trust a top-five commit shortlist", 26.3, T)
-para(X, 97, 520, "A wider search found <b>125 more linked changes</b> across 1,256 held-out Linux graphics fixes. The ranking model and the five slots an engineer could inspect stayed fixed.", 12.4, 16.4, ink, 34)
+text(X, 101, "An independent project inspired by my Intel internship and UC Berkeley's public CS 189/289A lectures.", 10, H, sea)
+para(X, 111, 524, "Searching 2,000 earlier commits instead of 500 recovered <b>125 more references</b> across 1,256 Linux graphics fixes, with the same ranker and five review slots.", 11.6, 14.5, ink, 30)
 section(161, "What did the model have a chance to find?")
 para(X, 172, 524, "For each fix, the model used its title to rank earlier changes in the Linux Direct Rendering Manager (DRM) history. A hit means the first five included the change linked by the developer. Every fix counts, including those whose linked change fell outside the search window.", 10.4, 14.2, ink, 43)
 text(X, 239, "OUTCOMES PER 1,256 FIXES", 8.7, B, muted)
@@ -151,6 +152,6 @@ para(X, 606, 524, "<b>Source check.</b> All 1,256 test labels matched a develope
 para(X, 663, 524, "<b>Next test.</b> Use issue text recorded before diagnosis and an ancestry-verified build range. Measure review time directly before drawing conclusions about engineer productivity.", 10.1, 13.8, ink, 42)
 link(X, 721, "CS 189/289A, Spring 2025", "https://people.eecs.berkeley.edu/~jrs/189/", 8.8, B)
 text(164, 721, "Public lectures on validation, decision risk, logistic regression and regularization.", 8.65, H, muted)
-text(X, 736, "AI-assisted implementation and analysis. This independent study uses public records only.", 8.6, H, muted)
+text(X, 736, "AI-assisted implementation and analysis. The benchmark uses only public Linux records.", 8.6, H, muted)
 C.showPage()
 C.save()
