@@ -1,0 +1,5 @@
+*.pdf binary
+*.gz binary
+*.csv text eol=lf
+docs/explorer.html linguist-generated=true
+results/** linguist-generated=true

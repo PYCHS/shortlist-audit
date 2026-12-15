@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>Searching Linux graphics history</title>
+<style>
+*{box-sizing:border-box}
+:root{--ink:#192e37;--muted:#50646c;--blue:#006c68;--orange:#b25225;--light:#dae3e5;--line:#c9d5d7}
+body{margin:0;color:var(--ink);background:#fafbf9;font:16px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1016px;margin:auto;padding:32px 42px 42px}
+header{border-top:4px solid var(--ink);padding:20px 0 28px}
+.kicker,.no,code{font-family:ui-monospace,"SFMono-Regular",Consolas,monospace}
+.kicker,.no{font-size:12px;letter-spacing:.11em;text-transform:uppercase;font-weight:650;color:var(--blue)}
+.meta,.top,.controls,.scalelabel{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+h1,h2,h3,p{margin:0}
+h1,h2{font-family:Georgia,serif;line-height:1.12;font-weight:normal;letter-spacing:-.03em}
+h1{font-size:clamp(36px,5.4vw,54px);margin:20px 0 12px;max-width:870px}
+h2{font-size:clamp(27px,3.7vw,35px);margin:4px 0}
+header p{font-size:18px;max-width:805px}
+small,footer,.sub,.scalelabel{color:var(--muted);font-size:14px}
+section{border-top:1px solid var(--line);padding:25px 0 29px}
+section p{margin:9px 0 16px;max-width:810px}
+button{font:inherit;color:inherit;cursor:pointer;background:transparent;border:1px solid var(--line);padding:7px 15px;border-radius:5px;font-size:14px;font-weight:600}
+button:hover{background:#e3f1ee}
+button[aria-pressed="true"]{background:var(--ink);color:white;border-color:var(--ink)}
+button:focus-visible,input:focus-visible{outline:3px solid #dd834c;outline-offset:4px}
+.group{display:flex;gap:5px}
+.track{display:flex;background:var(--light);height:22px;border-radius:3px;overflow:hidden}
+.track i{display:block;background:var(--blue)}.track i:nth-child(2){background:var(--orange)}
+.legend{display:flex;flex-wrap:wrap;gap:7px 24px;margin:10px 0 17px;font-size:14px}
+.legend span::before{content:"";display:inline-block;background:var(--blue);width:.7em;height:.7em;margin-right:7px;border-radius:2px}
+.legend span:nth-child(2)::before{background:var(--orange)}.legend span:last-child::before{background:var(--light);border:1px solid #afbfc3}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:26px}
+.stat{display:grid;line-height:1.3;gap:3px}
+.stat strong{font-size:32px;font-weight:550;letter-spacing:-.035em;color:var(--blue)}
+.stat b{font-size:15px;font-weight:600}
+.stat .track{height:8px;margin:7px 0 1px}
+.stat:nth-child(2) .track i{background:#3c627a}
+.stat:nth-child(3) .track i{background:#826241}
+.controls{margin-top:12px}
+#cut{font-size:21px;font-weight:600;color:var(--blue)}
+input{width:100%;margin:13px 0 0;accent-color:var(--blue);display:block;cursor:pointer}
+.scalelabel{margin:3px 0 18px;font-size:13px}
+.callout{font-size:15px;background:#e8f2ef;padding:10px 14px;margin:18px 0 0;border-left:3px solid var(--blue);max-width:none}
+.examples{display:grid;grid-template-columns:1fr 1fr;gap:32px;margin-top:19px}
+article{border-top:2px solid var(--ink);padding-top:12px;overflow-wrap:anywhere}
+h3{font-size:18px;line-height:1.3}article p{font-size:15px;margin:8px 0}
+code{font-size:13px;color:var(--muted)}article strong{color:var(--blue)}
+footer{border-top:1px solid var(--line);padding-top:20px}footer p+p{margin-top:8px}a{color:var(--blue)}
+@media(max-width:650px){main{padding:18px 20px}header p{font-size:16px}.grid{gap:13px;grid-template-columns:1fr}
+.stat{grid-template-columns:1fr auto;align-items:center;gap:0}.stat strong{font-size:25px;grid-column:2;grid-row:1/3}
+.stat .track{grid-column:1/3}.examples{grid-template-columns:1fr;gap:20px}.meta{gap:4px}.legend{display:grid;gap:3px}.scalelabel{font-size:12px}section{padding:22px 0}.kicker{font-size:11px}}
+</style>
+<main>
+<header>
+<div class="meta"><div class="kicker">Linux graphics drivers &nbsp; / &nbsp; Test set</div><small id="dates"></small></div>
+<h1>Searching Linux graphics history</h1>
+<p>Each fix points to an earlier commit. The ranker gets the fix title and five guesses. How often does it find the commit the developer linked?</p>
+</header>
+<section>
+<div class="top"><div><div class="no">01 &nbsp; Candidate window</div><h2>Search depth</h2></div>
+<div class="group" role="group" aria-label="Number of earlier commits"><button data-w="100">100</button><button data-w="500">500</button><button data-w="2000">2,000</button></div></div>
+<p>Choose how many earlier commits to search. The same ranker scores each window. A fix counts as a miss if its linked change falls outside the window.</p>
+<div id="windowStats" aria-live="polite">
+<div class="track" aria-hidden="true"><i id="hitBar"></i><i id="missBar"></i></div>
+<div class="legend"><span id="hit"></span><span id="miss"></span><span id="absent"></span></div>
+<div class="grid" id="poolGrid"></div>
+</div>
+</section>
+<section>
+<div class="no">02 &nbsp; Confidence cutoff &nbsp; / &nbsp; Fixed at 500 commits</div>
+<h2>Review threshold</h2>
+<p>A second model scores the chance that a list contains the linked commit. Raising the cutoff hides more lists. The original cutoff showed about a quarter of the 2021 validation lists.</p>
+<div class="controls"><label for="slider">Minimum score &nbsp; <output id="cut" for="slider"></output></label><button id="reset">Reset to validation cutoff</button></div>
+<input id="slider" type="range" min="0" max="1" step="any">
+<div class="scalelabel"><span>0 · Show all</span><span>1 · Show none</span></div>
+<div aria-live="polite"><div class="grid" id="gateGrid"></div><p class="callout" id="comment"></p></div>
+</section>
+<section>
+<div class="no">03 &nbsp; Case review</div>
+<h2>Two ways to miss the target</h2>
+<p class="sub">Ranks follow the selected window. The review decision always uses the 500-commit list.</p>
+<div class="examples" id="cases"></div>
+</section>
+<footer>
+<p><b>Scope.</b> Fix titles may reveal details learned during diagnosis. Earlier timestamps can include commits from other branches. The cutoff applies to the entire list. Changing it here explores the test data.</p>
+<p><b>Source.</b> Adapted from Maes Bermejo et al., <a href="https://doi.org/10.5281/zenodo.10654193">A dataset of Linux Kernel commits</a> (<a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>). The extract filters graphics changes, masks references and derives path terms. All displayed results are computed locally from saved predictions.</p>
+</footer>
+</main>
+<script>
+"use strict";
+const D=__DATA__;
+const get=id=>document.getElementById(id), fmt=x=>x.toLocaleString("en-US"), n=D.gate.length;
+const pct=(a,b)=>b ? (100*a/b).toFixed(1)+"%" : "—";
+const el=(tag,text)=>{const e=document.createElement(tag);e.textContent=text;return e};
+let windowSize=500, cutoff=D.cut;
+function stat(id,label,a,b,bar=false){
+  const e=el("div",""); e.className="stat";
+  e.append(el("b",label),el("strong",pct(a,b)),el("small",b ? fmt(a)+" / "+fmt(b) : "No lists shown"));
+  if(bar){const t=el("div",""),f=el("i","");t.className="track";f.style.width=(b ? 100*a/b : 0)+"%";t.append(f);e.append(t)}
+  get(id).append(e);
+}
+function changeWindow(w){
+  windowSize=w;
+  document.querySelectorAll("[data-w]").forEach(b=>b.setAttribute("aria-pressed",String(+b.dataset.w===w)));
+  const [pool,hits]=D.pool[w];
+  get("hitBar").style.width=100*hits/n+"%";get("missBar").style.width=100*(pool-hits)/n+"%";
+  get("hit").textContent=fmt(hits)+" in top five";
+  get("miss").textContent=fmt(pool-hits)+" ranked below fifth";
+  get("absent").textContent=fmt(n-pool)+" outside window";
+  get("poolGrid").replaceChildren();
+  stat("poolGrid","Target in window",pool,n);stat("poolGrid","Hit rate if present",hits,pool);stat("poolGrid","Hit rate across all fixes",hits,n);
+  examples();
+}
+function gate(t){
+  cutoff=t;
+  const kept=D.gate.filter(([score,hit,saved])=>t===D.cut?saved:score>=t);
+  const shown=kept.length,hits=kept.reduce((sum,r)=>sum+r[1],0),total=D.pool[500][1];
+  get("cut").textContent=t.toFixed(4);get("cut").title=String(t);
+  get("gateGrid").replaceChildren();
+  stat("gateGrid","Lists shown",shown,n,true);stat("gateGrid","Hit rate among shown",hits,shown,true);stat("gateGrid","Original hits retained",hits,total,true);
+  get("comment").textContent=fmt(n-shown)+" lists withheld, including "+fmt(total-hits)+" that would have hit. "+fmt(shown-hits)+" shown lists miss the target.";
+  examples();
+}
+function examples(){
+  get("cases").replaceChildren();
+  D.cases.forEach((c,i)=>{
+    const a=el("article",""), r=c.ranks[windowSize];
+    a.append(el("h3",i?"Ranking error at 500":"Outside the 500-commit window"),el("code","Fix "+c.fix),el("p",c.title),el("code","Linked change "+c.target),el("p",c.linked));
+    a.append(el("p","The target was "+fmt(c.distance)+" changes back. "+(i?"At 500 commits, TF-IDF ranked it "+c.tfidf+" and the learned model ranked it "+c.ranks[500]+".":"At 500 commits the model scored the list at 74.5%, but the linked change was out of range.")));
+    a.append(el("strong",fmt(windowSize)+" commits · "+(r?"Rank "+r:"Outside window")),el("div","Review at 500 · "+(c.score>=cutoff?"Show":"Withhold")+" (score "+c.score.toFixed(4)+")"));
+    get("cases").append(a);
+  });
+}
+get("dates").textContent=fmt(n)+" fixes · "+D.start+" to "+D.end;
+document.querySelectorAll("[data-w]").forEach(b=>b.onclick=()=>changeWindow(+b.dataset.w));
+get("slider").oninput=e=>gate(+e.target.value);
+get("reset").onclick=()=>{get("slider").value=D.cut;gate(D.cut)};
+changeWindow(500);get("reset").click();
+</script>
+</html>
